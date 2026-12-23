@@ -1,0 +1,40 @@
+name: Python zu EXE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "converter.py"
+      - ".github/workflows/build.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Python installieren
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: PyInstaller installieren
+        run: pip install pyinstaller
+
+      - name: README bereitstellen
+        shell: pwsh
+        run: |
+          if (!(Test-Path README.md)) {
+            Set-Content README.md "ModPack Converter"
+          }
+
+      - name: EXE erstellen
+        run: pyinstaller --onefile --windowed --name ModPackConverter --add-data "README.md;." converter.py
+
+      - name: EXE veröffentlichen
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModPackConverter-Windows
+          path: dist/ModPackConverter.exe
